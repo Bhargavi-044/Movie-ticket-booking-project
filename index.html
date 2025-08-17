@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Ticket Booking System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>Movie Ticket Booking</h1>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="adminName"></span>
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <div class="login-card">
+                <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+                <form id="loginForm" onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="adminName">Admin Name:</label>
+                        <input type="text" id="adminName" name="adminName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminPassword">Password:</label>
+                        <input type="password" id="adminPassword" name="adminPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard" class="dashboard" style="display: none;">
+            <div class="dashboard-header">
+                <h2>Welcome to Movie Ticket Booking System</h2>
+                <p>Manage your movie bookings and view all reservations</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Book Ticket Section -->
+                <div class="card booking-card">
+                    <div class="card-header">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h3>Book a Ticket</h3>
+                    </div>
+                    <form id="bookingForm" onsubmit="bookTicket(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="movieName">Movie Name:</label>
+                                <input type="text" id="movieName" name="movieName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="language">Language:</label>
+                                <input type="text" id="language" name="language" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="movieType">Movie Type:</label>
+                                <select id="movieType" name="movieType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Action">Action</option>
+                                    <option value="Comedy">Comedy</option>
+                                    <option value="Suspense Thriller">Suspense Thriller</option>
+                                    <option value="Crime Thriller">Crime Thriller</option>
+                                    <option value="Family Entertainer">Family Entertainer</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Horror">Horror</option>
+                                    <option value="Thriller">Thriller</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="showTime">Show Time:</label>
+                                <input type="time" id="showTime" name="showTime" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ticketType">Ticket Type:</label>
+                                <select id="ticketType" name="ticketType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Standard">Standard (₹100)</option>
+                                    <option value="Premium">Premium (₹200)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="numSeats">Number of Seats:</label>
+                                <input type="number" id="numSeats" name="numSeats" min="1" max="10" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Book Ticket
+                        </button>
+                    </form>
+                </div>
+
+                <!-- View Bookings Section -->
+                <div class="card bookings-card">
+                    <div class="card-header">
+                        <i class="fas fa-list"></i>
+                        <h3>All Bookings (Admin Panel)</h3>
+                    </div>
+                    <div class="bookings-controls">
+                        <button onclick="refreshBookings()" class="btn btn-secondary">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button onclick="exportBookings()" class="btn btn-info">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="bookings-table-container">
+                        <table class="bookings-table" id="bookingsTable">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Movie Name</th>
+                                    <th>Language</th>
+                                    <th>Movie Type</th>
+                                    <th>Show Time</th>
+                                    <th>Ticket Type</th>
+                                    <th>Seats</th>
+                                    <th>Total ₹</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                <!-- Bookings will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bookings-summary">
+                        <p><strong>Total seats booked: <span id="totalSeats">0</span></strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Summary Modal -->
+        <div id="bookingModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-ticket-alt"></i> Booking Summary</h3>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Booking details will be shown here -->
+                </div>
+                <div class="modal-footer">
+                    <button onclick="closeModal()" class="btn btn-primary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> 
